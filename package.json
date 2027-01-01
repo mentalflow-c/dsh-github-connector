@@ -1,0 +1,52 @@
+{
+  "name": "dsh-github-connector",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "Connect DeepSeek Harness to GitHub: settings in the Plugins page, and GitHub tools for repos, issues, PRs and Actions.",
+  "license": "MIT",
+  "author": "dsh-github-connector contributors",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "github",
+    "issues",
+    "pull-requests",
+    "actions"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.4.0-rc.1"
+  }
+}

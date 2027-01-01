@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GitHub 连接器",
+    "description": "连接你的 GitHub 账号：在「插件」页的详情设置里连接，并为 AI 提供仓库、Issue、PR、Actions 等 GitHub 工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}

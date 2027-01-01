@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GitHub Connector",
+    "description": "Connect your GitHub account: settings in the Plugins page plus GitHub tools for repos, issues, PRs, Actions and uploads.",
+    "detail": "docs/DETAIL.md"
+  }
+}

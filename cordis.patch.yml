@@ -1,0 +1,4 @@
+- insert:
+    - id: github-connector
+      name: dsh-github-connector
+      config: {}
