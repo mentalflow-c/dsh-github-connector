@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 — 2027-01-01
+
+- Add `github_push_dir`: reads a local directory on the server side and commits all its files (text and binary) to a repository branch in one commit, without passing content through the model. Skips `.git` / `node_modules` / `.pnpm-store`; supports `prefix`, `exclude`, `max_file_bytes` (default 5MB).
+
 ## 1.1.0 — 2027-01-01
 
 - Add upload/write tools: `github_create_repo`, `github_put_file`, `github_push_files`, `github_create_branch`, `github_create_release`, `github_upload_release_asset`, `github_delete_file`.

@@ -15,11 +15,13 @@ Connect DeepSeek Harness (DSH) to your GitHub account: settings in the Plugins p
 
 ## Tools for the AI
 
-`github_status`, `github_list_repos`, `github_get_repo`, `github_search`, `github_list_issues`, `github_get_issue`, `github_create_issue`, `github_add_comment`, `github_list_pull_requests`, `github_get_pull_request`, `github_create_pull_request`, `github_review_pull_request`, `github_merge_pull_request`, `github_list_workflow_runs`, `github_get_workflow_run`, `github_rerun_workflow`, `github_list_branches`, `github_get_file`, `github_list_commits`, `github_create_repo`, `github_put_file`, `github_push_files`, `github_create_branch`, `github_create_release`, `github_upload_release_asset`, `github_delete_file`.
+`github_status`, `github_list_repos`, `github_get_repo`, `github_search`, `github_list_issues`, `github_get_issue`, `github_create_issue`, `github_add_comment`, `github_list_pull_requests`, `github_get_pull_request`, `github_create_pull_request`, `github_review_pull_request`, `github_merge_pull_request`, `github_list_workflow_runs`, `github_get_workflow_run`, `github_rerun_workflow`, `github_list_branches`, `github_get_file`, `github_list_commits`, `github_create_repo`, `github_put_file`, `github_push_files`, `github_push_dir`, `github_create_branch`, `github_create_release`, `github_upload_release_asset`, `github_delete_file`.
+
+`github_push_dir` reads a local directory on the server side and commits all its files (text and binary) in one commit — no content passes through the model. It skips `.git` / `node_modules` / `.pnpm-store` and accepts `prefix`, `exclude`, `max_file_bytes` (default 5MB).
 
 ## Local routes
 
-All routes require the `X-DSH-GitHub-Connector: 1` header (sent automatically by the settings panel):
+All routes require the `X-DSH-GitHub-Connector: 1` header (sent automatically by the card):
 
 | Route | Method | Purpose |
 |-------|--------|---------|

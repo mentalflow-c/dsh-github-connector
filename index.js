@@ -130,6 +130,24 @@ function encodePath(p) {
   return String(p || '').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
 }
 
+const WALK_SKIP = new Set(['.git', 'node_modules', '.pnpm-store', '.DS_Store', 'Thumbs.db']);
+
+async function collectDirFiles(root) {
+  const out = [];
+  async function walk(dir, rel) {
+    const entries = await fs.readdir(dir, { withFileTypes: true });
+    for (const ent of entries) {
+      if (WALK_SKIP.has(ent.name)) continue;
+      const abs = path.join(dir, ent.name);
+      const r = rel ? rel + '/' + ent.name : ent.name;
+      if (ent.isDirectory()) await walk(abs, r);
+      else if (ent.isFile()) out.push({ abs, rel: r });
+    }
+  }
+  await walk(root, '');
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // status
 // ---------------------------------------------------------------------------
@@ -688,6 +706,61 @@ function createTools(config) {
     const commit = await gh(token, 'POST', `${base}/git/commits`, { body: { message: a.message || 'Upload files', tree: tree.sha, parents: [parentSha] } });
     await gh(token, 'PATCH', `${base}/git/refs/heads/${encodeURIComponent(branch)}`, { body: { sha: commit.sha, force: false } });
     return `已提交 ${files.length} 个文件到 ${branch}，commit ${String(commit.sha).slice(0, 7)}`;
+  }));
+
+  tools.push(textTool('github_push_dir', '从本机目录读取文件并一次性提交到仓库分支（上传整个目录/项目，支持二进制；服务端直接读文件，不经过模型转写）。', {
+    type: 'object', additionalProperties: false,
+    properties: {
+      owner: S.owner, repo: S.repo,
+      dir_path: { type: 'string', description: '本机目录的绝对路径' },
+      branch: { type: 'string', description: '目标分支，默认 main' },
+      message: { type: 'string', description: '提交说明' },
+      prefix: { type: 'string', description: '提交到仓库中的子目录前缀（可选）' },
+      exclude: { type: 'array', items: { type: 'string' }, description: '要排除的相对路径或文件名（可选）' },
+      create_branch: { type: 'boolean', description: '分支不存在时自动创建，默认 true' },
+      base: { type: 'string', description: '创建分支时的来源分支，默认 main' },
+      max_file_bytes: { type: 'integer', description: '单个文件大小上限（字节），默认 5MB' },
+    }, required: ['owner', 'repo', 'dir_path'],
+  }, async (a) => {
+    const token = await needToken(config);
+    const base = slug(a.owner, a.repo);
+    const branch = a.branch || 'main';
+    const root = path.resolve(String(a.dir_path));
+    const st = await fs.stat(root);
+    if (!st.isDirectory()) throw new Error('dir_path 不是目录：' + root);
+    const exclude = new Set((Array.isArray(a.exclude) ? a.exclude : []).map(String));
+    const maxBytes = Math.max(1024, Number(a.max_file_bytes) || 5 * 1024 * 1024);
+    const all = await collectDirFiles(root);
+    const files = all.filter((f) => !exclude.has(f.rel) && !exclude.has(path.posix.basename(f.rel)));
+    if (!files.length) throw new Error('目录中没有可提交的文件');
+    let parentSha;
+    try {
+      const ref = await gh(token, 'GET', `${base}/git/ref/heads/${encodeURIComponent(branch)}`);
+      parentSha = ref.object.sha;
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      if (a.create_branch === false) throw new Error(`分支 ${branch} 不存在`);
+      const src = await gh(token, 'GET', `${base}/git/ref/heads/${encodeURIComponent(a.base || 'main')}`);
+      const created = await gh(token, 'POST', `${base}/git/refs`, { body: { ref: `refs/heads/${branch}`, sha: src.object.sha } });
+      parentSha = created.object.sha;
+    }
+    const parentCommit = await gh(token, 'GET', `${base}/git/commits/${parentSha}`);
+    const prefix = a.prefix ? String(a.prefix).replace(/^\/+|\/+$/g, '') + '/' : '';
+    const entries = [];
+    let total = 0;
+    for (const f of files) {
+      const buf = await fs.readFile(f.abs);
+      if (buf.length > maxBytes) throw new Error(`文件过大（${buf.length} 字节 > ${maxBytes}）：${f.rel}`);
+      const blob = await gh(token, 'POST', `${base}/git/blobs`, {
+        body: { content: buf.toString('base64'), encoding: 'base64' },
+      });
+      entries.push({ path: prefix + f.rel, mode: '100644', type: 'blob', sha: blob.sha });
+      total += buf.length;
+    }
+    const tree = await gh(token, 'POST', `${base}/git/trees`, { body: { base_tree: parentCommit.tree.sha, tree: entries } });
+    const commit = await gh(token, 'POST', `${base}/git/commits`, { body: { message: a.message || 'Upload directory', tree: tree.sha, parents: [parentSha] } });
+    await gh(token, 'PATCH', `${base}/git/refs/heads/${encodeURIComponent(branch)}`, { body: { sha: commit.sha, force: false } });
+    return `已从本机目录提交 ${files.length} 个文件（${total} 字节）到 ${branch}，commit ${String(commit.sha).slice(0, 7)}`;
   }));
 
   tools.push(textTool('github_create_branch', '从已有分支创建新分支。', {

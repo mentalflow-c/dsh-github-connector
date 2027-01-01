@@ -39,6 +39,7 @@
 | `github_create_repo` | 创建新仓库（默认私有） |
 | `github_put_file` | 创建/更新单个文件（上传） |
 | `github_push_files` | 一次提交多个文件到分支（上传项目，可自动建分支） |
+| `github_push_dir` | 从本机目录直接读取并提交所有文件（支持二进制，不经过模型转写；跳过 `.git`/`node_modules`） |
 | `github_create_branch` | 从已有分支创建新分支 |
 | `github_create_release` | 创建 Release（tag 不存在时自动创建） |
 | `github_upload_release_asset` | 把本机文件作为附件上传到 Release（二进制可用） |
@@ -46,7 +47,7 @@
 
 ## 本地接口
 
-插件服务端新增以下路由（均需请求头 `X-DSH-GitHub-Connector: 1`，由设置面板自动携带）：
+插件服务端新增以下路由（均需请求头 `X-DSH-GitHub-Connector: 1`，由侧栏卡片自动携带）：
 
 | 路由 | 方法 | 说明 |
 |------|------|------|
