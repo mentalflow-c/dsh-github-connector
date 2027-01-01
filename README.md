@@ -2,7 +2,7 @@
 
 > 把 DeepSeek Harness（DSH）连接到你的 GitHub：在「插件」页里一键连接，并让 AI 直接读写仓库、Issue、PR、Actions —— 以及上传文件 / 项目。
 
-适用版本：DSH `>= 0.4.0-rc.1` · 当前版本：`1.2.0` · 许可：MIT
+适用版本：DSH `>= 0.4.0-rc.1` · 当前版本：`1.3.0` · 许可：MIT
 
 ## 目录
 
@@ -22,7 +22,7 @@
 - **插件页设置**：DSH 左侧「插件」页 → 点开 **dsh-github-connector** →「GitHub 连接状态」面板。
 - **一键连接**：粘贴 GitHub 个人访问令牌（PAT）保存并连接；或「从本机 Git 凭据导入」（Windows，读取 Git Credential Manager 里已登录的 GitHub 凭据）；可断开连接。
 - **状态实时显示**：是否已连接、登录用户、令牌 scopes、API 速率（每 30 秒自动刷新，也可手动刷新）。
-- **27 个 GitHub 工具**：仓库、搜索、Issue、PR（创建 / 评审 / 合并）、Actions 工作流、分支、文件、提交，以及上传类工具。
+- **29 个 GitHub 工具**：仓库、搜索、Issue、PR（创建 / 评审 / 合并）、Actions 工作流、分支、文件、提交，以及上传类工具与仓库设置。
 - **上传不经过模型**：`github_push_dir` 由服务端直接读取本机目录并提交，支持二进制，token 消耗≈0、逐字节一致。
 - **本地存储**：令牌只保存在本机 `~/.dsh/github-connector/token.json`（权限 600），请求只发往 `api.github.com`。
 
@@ -65,7 +65,7 @@ dsh plugin --profile desktop add dsh-github-connector-1.2.0.tgz
 
 ## 给 AI 的 GitHub 工具
 
-共 **27 个**，按用途分组：
+共 **29 个**，按用途分组：
 
 ### 连接与查询
 
@@ -118,6 +118,8 @@ dsh plugin --profile desktop add dsh-github-connector-1.2.0.tgz
 | 工具 | 说明 |
 |------|------|
 | `github_create_repo` | 创建新仓库（默认私有） |
+| `github_update_repo` | 修改仓库设置：公开/私有（`private` 或 `visibility`）、描述、主页、topics、归档、默认分支、Issues/Wiki 开关 |
+| `github_delete_repo` | 删除仓库（不可恢复；需要 `delete_repo` 权限） |
 | `github_put_file` | 创建/更新单个文件（自动处理 sha） |
 | `github_push_files` | 一次提交多个文件到分支（内容由 AI 传入） |
 | `github_push_dir` | **从本机目录直接读取并提交所有文件**（支持二进制，不经过模型转写；跳过 `.git`/`node_modules`/`.pnpm-store`） |
@@ -169,6 +171,7 @@ dsh plugin --profile desktop add dsh-github-connector-1.2.0.tgz
 
 | 版本 | 变更 |
 |------|------|
+| 1.3.0 | 新增 `github_update_repo`（改公开/私有、描述、topics 等仓库设置）与 `github_delete_repo` |
 | 1.2.0 | 新增 `github_push_dir`：服务端读取本机目录并一次性提交（文本 + 二进制，不经过模型转写） |
 | 1.1.0 | 新增上传/写入工具：`github_create_repo`、`github_put_file`、`github_push_files`、`github_create_branch`、`github_create_release`、`github_upload_release_asset`、`github_delete_file` |
 | 1.0.2 | 设置从侧栏卡片移到「插件」页详情（`plugins.bundle.config`） |

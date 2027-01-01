@@ -633,6 +633,47 @@ function createTools(config) {
     return `已创建仓库 ${r.full_name}（${r.private ? '私有' : '公开'}）\n${r.html_url}`;
   }));
 
+  tools.push(textTool('github_update_repo', '修改仓库设置：公开/私有（private 或 visibility）、描述、主页、topics、归档、默认分支、Issues/Wiki 开关等。', {
+    type: 'object', additionalProperties: false,
+    properties: {
+      owner: S.owner, repo: S.repo,
+      description: { type: 'string', description: '仓库描述' },
+      homepage: { type: 'string', description: '主页 URL' },
+      private: { type: 'boolean', description: 'true=私有，false=公开' },
+      visibility: { type: 'string', description: 'public | private | internal' },
+      topics: { type: 'array', items: { type: 'string' }, description: 'topics 列表（最多 20 个）' },
+      archived: { type: 'boolean', description: '是否归档' },
+      has_issues: { type: 'boolean', description: '是否启用 Issues' },
+      has_wiki: { type: 'boolean', description: '是否启用 Wiki' },
+      default_branch: { type: 'string', description: '默认分支名' },
+    }, required: ['owner', 'repo'],
+  }, async (a) => {
+    const token = await needToken(config);
+    const base = slug(a.owner, a.repo);
+    const body = {};
+    for (const k of ['description', 'homepage', 'private', 'visibility', 'archived', 'has_issues', 'has_wiki', 'default_branch']) {
+      if (a[k] !== undefined) body[k] = a[k];
+    }
+    if (a.topics !== undefined) {
+      const topics = Array.isArray(a.topics) ? a.topics.map(String).filter(Boolean) : [];
+      await gh(token, 'PUT', `${base}/topics`, { body: { names: topics } });
+    }
+    let r = null;
+    if (Object.keys(body).length) r = await gh(token, 'PATCH', base, { body });
+    if (!r) r = await gh(token, 'GET', base);
+    return `已更新仓库 ${r.full_name}：${r.private ? '私有' : '公开'}${r.visibility ? '（' + r.visibility + '）' : ''}\n描述：${r.description || '(空)'}\n${r.html_url}`;
+  }));
+
+  tools.push(textTool('github_delete_repo', '删除一个仓库（不可恢复；需要令牌有 delete_repo 权限）。', {
+    type: 'object', additionalProperties: false,
+    properties: { owner: S.owner, repo: S.repo },
+    required: ['owner', 'repo'],
+  }, async (a) => {
+    const token = await needToken(config);
+    await gh(token, 'DELETE', slug(a.owner, a.repo));
+    return `已删除仓库 ${a.owner}/${a.repo}`;
+  }));
+
   tools.push(textTool('github_put_file', '创建或更新仓库中的一个文件（单文件提交，上传用）。', {
     type: 'object', additionalProperties: false,
     properties: {

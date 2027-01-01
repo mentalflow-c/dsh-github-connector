@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2027-01-01
+
+- Add `github_update_repo` (change visibility public/private, description, homepage, topics, archived, has_issues, has_wiki, default_branch) and `github_delete_repo`.
+
 ## 1.2.0 — 2027-01-01
 
 - Add `github_push_dir`: reads a local directory on the server side and commits all its files (text and binary) to a repository branch in one commit, without passing content through the model. Skips `.git` / `node_modules` / `.pnpm-store`; supports `prefix`, `exclude`, `max_file_bytes` (default 5MB).
